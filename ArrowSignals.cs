@@ -55,7 +55,7 @@ namespace ArrowSignals
             float height = self.options.ScreenSize.y;
 
             UpdateColors(self);
-            int fallback = Mathf.Max(0, Array.IndexOf(Options.PlayerNames, options.ColorOf.Value));
+            int fallback = Logic.PlayerIndex(Options.PlayerNames, options.ColorOf.Value);
 
             // Order: up, right, down, left (clockwise).
             for (int dir = 0; dir < 4; dir++)
@@ -79,8 +79,7 @@ namespace ArrowSignals
                 int stacked = 0; // arrows already showing on this side
                 for (int p = 0; p < 4; p++)
                 {
-                    if (pressed[p]) timeLeft[dir, p] = HoldTime + FadeTime;
-                    else if (timeLeft[dir, p] > 0f) timeLeft[dir, p] -= Time.unscaledDeltaTime;
+                    timeLeft[dir, p] = Logic.Advance(timeLeft[dir, p], pressed[p], Time.unscaledDeltaTime, HoldTime, FadeTime);
 
                     TriangleMesh arrow = arrows[dir, p];
                     if (timeLeft[dir, p] <= 0f)
@@ -97,9 +96,11 @@ namespace ArrowSignals
 
                     // Extra arrows on the same side sit a little further in.
                     float gap = EdgeGap + stacked++ * StackSpacing;
-                    arrow.x = dir == 1 ? width - gap : dir == 3 ? gap : width / 2f;
-                    arrow.y = dir == 0 ? height - gap : dir == 2 ? gap : height / 2f;
-                    arrow.alpha = MaxAlpha * Mathf.Clamp01(timeLeft[dir, p] / FadeTime);
+                    float x, y;
+                    Logic.Position(dir, width, height, gap, out x, out y);
+                    arrow.x = x;
+                    arrow.y = y;
+                    arrow.alpha = Logic.Alpha(timeLeft[dir, p], FadeTime, MaxAlpha);
                 }
             }
         }
@@ -132,22 +133,28 @@ namespace ArrowSignals
         // The first player in the game who plays on the keyboard.
         int KeyboardPlayer(RainWorld self, int fallback)
         {
+            bool[] inGame = new bool[4], onGamepad = new bool[4];
             for (int p = 0; p < 4 && p < self.options.controls.Length; p++)
-                if (colors[p] != null && !self.options.controls[p].gamePad) return p;
-            return fallback;
+            {
+                inGame[p] = colors[p] != null;
+                onGamepad[p] = self.options.controls[p].gamePad;
+            }
+            return Logic.KeyboardPlayer(inGame, onGamepad, fallback);
         }
 
         // The player in the game who is using this controller. A spare controller
         // that no player is using gets the fallback color.
         int ControllerPlayer(RainWorld self, Joystick joystick, int fallback)
         {
+            bool[] inGame = new bool[4], onGamepad = new bool[4], owns = new bool[4];
             for (int p = 0; p < 4 && p < self.options.controls.Length; p++)
             {
                 global::Options.ControlSetup setup = self.options.controls[p];
-                if (colors[p] != null && setup.gamePad && setup.player != null &&
-                    setup.player.controllers.ContainsController(joystick)) return p;
+                inGame[p] = colors[p] != null;
+                onGamepad[p] = setup.gamePad;
+                owns[p] = setup.player != null && setup.player.controllers.ContainsController(joystick);
             }
-            return fallback;
+            return Logic.ControllerPlayer(inGame, onGamepad, owns, fallback);
         }
 
         static bool Read(IGamepadTemplate pad, string input)

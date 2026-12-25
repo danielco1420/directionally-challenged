@@ -34,3 +34,13 @@ See [WORKSHOP_UPLOAD_PLAN.md](WORKSHOP_UPLOAD_PLAN.md).
 ## License
 
 [MIT](LICENSE)
+
+## Tests
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\test.ps1
+```
+
+The tests run without the game. They cover arrow timing, fading, placement, which
+player a press belongs to, and the mod's files (`modinfo.json`, thumbnail). They
+do not cover drawing or controller input; use [TEST_LATER.md](TEST_LATER.md) for those.

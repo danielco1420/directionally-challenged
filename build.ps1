@@ -12,7 +12,7 @@ $refs = @(
 ) | ForEach-Object { "/r:$_" }
 
 & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /noconfig /nostdlib /target:library `
-    "/out:$PSScriptRoot\plugins\ArrowSignals.dll" $refs "$PSScriptRoot\ArrowSignals.cs"
+    "/out:$PSScriptRoot\plugins\ArrowSignals.dll" $refs "$PSScriptRoot\ArrowSignals.cs" "$PSScriptRoot\Logic.cs"
 if ($LASTEXITCODE -ne 0) { throw 'Build failed' }
 
 New-Item -ItemType Directory -Force "$mod\plugins" | Out-Null
