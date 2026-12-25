@@ -30,3 +30,7 @@ Then enable the mod in the game's Remix menu.
 ## Publishing
 
 See [WORKSHOP_UPLOAD_PLAN.md](WORKSHOP_UPLOAD_PLAN.md).
+
+## License
+
+[MIT](LICENSE)
