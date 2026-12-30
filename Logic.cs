@@ -25,6 +25,13 @@ namespace ArrowSignals
             y = direction == 0 ? height - gap : direction == 2 ? gap : height / 2f;
         }
 
+        // Turns a point drawn for the up arrow to face another direction (y counts upwards).
+        public static void Turn(int direction, float x, float y, out float turnedX, out float turnedY)
+        {
+            turnedX = direction == 1 ? y : direction == 2 ? -x : direction == 3 ? -y : x;
+            turnedY = direction == 1 ? -x : direction == 2 ? -y : direction == 3 ? x : y;
+        }
+
         // The index of a name such as "Player 2", or 0 if it is not in the list.
         public static int PlayerIndex(string[] names, string name)
         {

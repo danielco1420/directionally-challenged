@@ -24,6 +24,7 @@ static class Tests
     {
         Timing();
         Placement();
+        Shape();
         Players();
         Console.WriteLine(passed + " passed, " + failed + " failed");
         return failed == 0 ? 0 : 1;
@@ -55,6 +56,27 @@ static class Tests
         float x, y;
         Logic.Position(direction, 1366f, 768f, 25f, out x, out y);
         Check(name, Near(x, wantX) && Near(y, wantY));
+    }
+
+    // Both ends of each V must lie toward the middle of the screen from its point.
+    static void Shape()
+    {
+        CheckTurn("up arrow ends hang below", 0, -130f, -42f);
+        CheckTurn("right arrow ends sit to the left", 1, -42f, -130f);
+        CheckTurn("down arrow ends sit above", 2, -130f, 42f);
+        CheckTurn("left arrow ends sit to the right", 3, 42f, 130f);
+    }
+
+    static void CheckTurn(string name, int direction, float wantX, float wantY)
+    {
+        float x, y;
+        Logic.Turn(direction, 130f, -42f, out x, out y);
+        float otherX, otherY;
+        Logic.Turn(direction, -130f, -42f, out otherX, out otherY);
+        bool sideways = direction == 1 || direction == 3;
+        Check(name, sideways
+            ? Near(x, wantX) && Near(otherX, wantX) && Near(Math.Abs(y), 130f) && Near(y, -otherY)
+            : Near(y, wantY) && Near(otherY, wantY) && Near(Math.Abs(x), 130f) && Near(x, -otherX));
     }
 
     static void Players()

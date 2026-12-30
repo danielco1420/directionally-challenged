@@ -6,7 +6,7 @@ New-Item -ItemType Directory -Force "$PSScriptRoot\plugins" | Out-Null
 
 $refs = @(
     "$managed\mscorlib.dll", "$managed\netstandard.dll", "$managed\System.dll", "$managed\System.Core.dll",
-    "$managed\UnityEngine.dll", "$managed\UnityEngine.CoreModule.dll", "$managed\UnityEngine.InputLegacyModule.dll",
+    "$managed\UnityEngine.dll", "$managed\UnityEngine.CoreModule.dll", "$managed\UnityEngine.InputLegacyModule.dll", "$managed\UnityEngine.IMGUIModule.dll",
     "$Game\BepInEx\core\BepInEx.dll", "$managed\Rewired_Core.dll", "$managed\Rewired.Runtime.dll", "$Game\BepInEx\plugins\HOOKS-Assembly-CSharp.dll",
     "$Game\BepInEx\utils\PUBLIC-Assembly-CSharp.dll"
 ) | ForEach-Object { "/r:$_" }

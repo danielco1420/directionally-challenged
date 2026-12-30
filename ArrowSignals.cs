@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace ArrowSignals
 {
-    [BepInPlugin(Id, "Directionally Challenged", "1.3.0")]
+    [BepInPlugin(Id, "Directionally Challenged", "1.4.0")]
     public class Plugin : BaseUnityPlugin
     {
         public const string Id = "directionallychallenged"; // must match modinfo.json; never change once published
@@ -18,11 +18,11 @@ namespace ArrowSignals
         const float Depth = 42f;       // how far the point sticks out from the two ends
         const float Thickness = 6f;    // thickness of the line
         const float EdgeGap = 25f;     // space between the point and the screen edge
+        // Sizes above are for a screen 768 pixels tall and grow with the screen.
 
         const float StackSpacing = 18f; // space between arrows pointing the same way
 
         // Indexed by direction, then player.
-        readonly TriangleMesh[,] arrows = new TriangleMesh[4, 4];
         readonly float[,] timeLeft = new float[4, 4];
         readonly Color?[] colors = new Color?[4];
         static readonly Color Yellow = new Color(1f, 0.9f, 0.2f); // for a player not seen yet
@@ -51,9 +51,6 @@ namespace ArrowSignals
             orig(self);
             if (options == null) return;
 
-            float width = self.options.ScreenSize.x;
-            float height = self.options.ScreenSize.y;
-
             UpdateColors(self);
             int fallback = Logic.PlayerIndex(Options.PlayerNames, options.ColorOf.Value);
 
@@ -76,35 +73,59 @@ namespace ArrowSignals
                     }
                 }
 
+                for (int p = 0; p < 4; p++)
+                    timeLeft[dir, p] = Logic.Advance(timeLeft[dir, p], pressed[p], Time.unscaledDeltaTime, HoldTime, FadeTime);
+            }
+        }
+
+        // Draws on top of the finished picture, not inside the game world. Split screen
+        // mods crop the world's edges, which would cut the arrows off.
+        void OnGUI()
+        {
+            if (options == null || Event.current.type != EventType.Repaint) return;
+
+            float scale = Screen.height / 768f;
+            for (int dir = 0; dir < 4; dir++)
+            {
                 int stacked = 0; // arrows already showing on this side
                 for (int p = 0; p < 4; p++)
                 {
-                    timeLeft[dir, p] = Logic.Advance(timeLeft[dir, p], pressed[p], Time.unscaledDeltaTime, HoldTime, FadeTime);
-
-                    TriangleMesh arrow = arrows[dir, p];
-                    if (timeLeft[dir, p] <= 0f)
-                    {
-                        if (arrow != null) arrow.isVisible = false;
-                        continue;
-                    }
-                    if (arrow == null) arrow = arrows[dir, p] = MakeArrow(dir * 90f);
-
-                    arrow.isVisible = true;
-                    if (arrow.container == null) Futile.stage.AddChild(arrow);
-                    arrow.MoveToFront();
-                    arrow.color = colors[p] ?? Yellow; // set before alpha, which is applied on top
+                    if (timeLeft[dir, p] <= 0f) continue;
 
                     // Extra arrows on the same side sit a little further in.
-                    float gap = EdgeGap + stacked++ * StackSpacing;
-                    float x, y;
-                    Logic.Position(dir, width, height, gap, out x, out y);
-                    arrow.x = x;
-                    arrow.y = y;
-                    arrow.alpha = Logic.Alpha(timeLeft[dir, p], FadeTime, MaxAlpha);
+                    float gap = (EdgeGap + stacked++ * StackSpacing) * scale;
+                    Color color = colors[p] ?? Yellow;
+                    color.a = Logic.Alpha(timeLeft[dir, p], FadeTime, MaxAlpha);
+                    DrawArrow(dir, gap, scale, color);
                 }
             }
         }
 
+        static void DrawArrow(int dir, float gap, float scale, Color color)
+        {
+            float x, y;
+            Logic.Position(dir, Screen.width, Screen.height, gap, out x, out y);
+
+            GUI.color = color;
+            for (int side = -1; side <= 1; side += 2)
+            {
+                float endX, endY;
+                Logic.Turn(dir, side * HalfWidth * scale, -Depth * scale, out endX, out endY);
+                // These positions count y from the bottom; the screen counts from the top.
+                DrawLine(new Vector2(x, Screen.height - y),
+                         new Vector2(x + endX, Screen.height - (y + endY)), Thickness * scale);
+            }
+            GUI.color = Color.white;
+        }
+
+        static void DrawLine(Vector2 from, Vector2 to, float thickness)
+        {
+            Vector2 line = to - from;
+            Matrix4x4 before = GUI.matrix;
+            GUIUtility.RotateAroundPivot(Mathf.Atan2(line.y, line.x) * Mathf.Rad2Deg, from);
+            GUI.DrawTexture(new Rect(from.x, from.y - thickness / 2f, line.magnitude, thickness), Texture2D.whiteTexture);
+            GUI.matrix = before;
+        }
         // Remembers each player's color while a game is running, and keeps it
         // afterwards so death and menu screens still use it.
         void UpdateColors(RainWorld self)
@@ -186,28 +207,6 @@ namespace ArrowSignals
             }
         }
 
-        // A thin, wide V whose point is at (0, 0) and faces up before rotation.
-        static TriangleMesh MakeArrow(float rotation)
-        {
-            TriangleMesh.Triangle[] triangles =
-            {
-                new TriangleMesh.Triangle(0, 1, 4), // left arm
-                new TriangleMesh.Triangle(0, 4, 3),
-                new TriangleMesh.Triangle(0, 3, 5), // right arm
-                new TriangleMesh.Triangle(0, 5, 2)
-            };
-            TriangleMesh mesh = new TriangleMesh("Futile_White", triangles, false, false);
-            Vector2[] points =
-            {
-                new Vector2(0f, 0f), new Vector2(-HalfWidth, -Depth), new Vector2(HalfWidth, -Depth),
-                new Vector2(0f, -Thickness),
-                new Vector2(-HalfWidth, -Depth - Thickness), new Vector2(HalfWidth, -Depth - Thickness)
-            };
-            for (int i = 0; i < points.Length; i++) mesh.MoveVertice(i, points[i]);
-            mesh.rotation = rotation;
-            Futile.stage.AddChild(mesh);
-            return mesh;
-        }
     }
 
     public class Options : OptionInterface

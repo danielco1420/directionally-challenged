@@ -1,7 +1,13 @@
-# To test later: Directionally Challenged 1.3
+# To test later: Directionally Challenged 1.4
 
 The mod ID changed, so enable Directionally Challenged again in Remix and
 set your buttons again if you had changed them.
+
+## Split screen (SplitScreen Co-op)
+- [ ] Side by side: all four arrows show at the edges of the whole screen
+- [ ] Top and bottom: all four arrows show
+- [ ] Four-way (if you use it): all four arrows show
+- [ ] No split, and on the death screen: all four arrows show
 
 ## Co-op colors (new in 1.3)
 - [ ] Each player presses a direction: the arrow is in that player's slugcat color
