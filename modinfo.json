@@ -4,5 +4,6 @@
   "version": "1.4",
   "target_game_version": "v1.11.8",
   "authors": "DannoBoy",
-  "description": "Press a button to flash a faded V in each player's slugcat color on screen and guide the other player. Works while dead. Keyboard and controller buttons can be changed in this mod's Remix settings."
+  "tags": ["Accessibility", "Base", "Downpour", "Watcher"],
+  "description": "Go left!<LINE>- Where is left?!?!?!<LINE><LINE>A common conversation we have playing co-op.<LINE>I am bad at directions. I have no idea what is left and what is right.<LINE>So in order to not die (as much) in this game I made this so we can direct each other without this confusion ^_^<LINE><LINE>Press a button to flash a faded V in each player's slugcat color on screen and guide the other player. Works while dead (which is a lot of the times) and compatible with the split screen mod. Keyboard and controller buttons can be changed in this mod's Remix settings.<LINE><LINE>I don't think this is gonna be that useful for anyone else but whatever<LINE>Good luck :)<LINE><LINE>Source code: https://github.com/danielco1420/directionally-challenged"
 }
